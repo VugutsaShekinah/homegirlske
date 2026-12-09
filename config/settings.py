@@ -60,7 +60,12 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "whitenoise.runserver_nostatic",  # let WhiteNoise serve static files even in dev
     "django.contrib.staticfiles",
-    # HomeGirls KE apps (added as each phase builds them)
+    # HomeGirls KE apps
+    "core",
+    "initiatives",
+    "volunteers",
+    "donations",
+    "events",
 ]
 
 MIDDLEWARE = [
@@ -87,6 +92,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.site_settings",  # `site` available in every template
             ],
         },
     },
@@ -164,5 +170,30 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
+
+# ---------------------------------------------------------------------------
+# Cache (used for SiteSettings and form rate limiting)
+# ---------------------------------------------------------------------------
+# Local-memory cache is per process; fine for one web worker. Swap for Redis
+# via env if the site ever runs several workers and needs shared limits.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "homegirlske",
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Public form protection
+# ---------------------------------------------------------------------------
+# Max submissions per client IP per form within the window (seconds).
+FORM_RATE_LIMIT = env.int("FORM_RATE_LIMIT", default=5)
+FORM_RATE_WINDOW = env.int("FORM_RATE_WINDOW", default=600)
+# Submissions faster than this (seconds after the page loaded) are treated as bots.
+FORM_MIN_SECONDS = env.int("FORM_MIN_SECONDS", default=3)
+
+# Django messages -> Bootstrap alert classes
+from django.contrib.messages import constants as message_constants  # noqa: E402
+MESSAGE_TAGS = {message_constants.ERROR: "danger"}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

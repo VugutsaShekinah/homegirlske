@@ -1,0 +1,29 @@
+{# Renders any SpamProtectedForm with Bootstrap markup. Usage: {% include "includes/form.html" with form=form submit="Send" %} #}
+{% csrf_token %}
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+{% endif %}
+{{ form.form_ts }}
+<div class="hp-field" aria-hidden="true">{{ form.website.label_tag }}{{ form.website }}</div>
+{% for field in form.visible_fields %}
+  {% if field.name != "website" %}
+    <div class="mb-3">
+      {% if field.field.widget.input_type == "checkbox" and field.field.widget.allow_multiple_selected %}
+        <span class="form-label d-block">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</span>
+        <div class="row">
+          {% for choice in field %}
+            <div class="col-sm-6"><div class="form-check">{{ choice.tag }}<label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div></div>
+          {% empty %}
+            <div class="col"><p class="text-muted small mb-0">No programmes are open for volunteers at the moment.</p></div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+        {{ field }}
+      {% endif %}
+      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+  {% endif %}
+{% endfor %}
+<button type="submit" class="btn btn-primary rounded-pill px-4">{{ submit|default:"Submit" }}</button>

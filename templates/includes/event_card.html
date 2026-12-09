@@ -1,0 +1,19 @@
+<div class="col-md-6 col-lg-4">
+  <a href="{{ event.get_absolute_url }}" class="card card-event h-100 text-decoration-none">
+    {% if event.poster %}
+      <img src="{{ event.poster.url }}" class="card-img-top" alt="{{ event.title }}">
+    {% else %}
+      <div class="card-img-top card-img-placeholder"><i class="bi bi-calendar-event"></i></div>
+    {% endif %}
+    <div class="card-body">
+      <div class="d-flex align-items-start gap-3">
+        <div class="date-badge"><span class="d">{{ event.starts_at|date:"d" }}</span><span class="m">{{ event.starts_at|date:"M" }}</span></div>
+        <div>
+          <h3 class="h5 card-title mb-1">{{ event.title }}</h3>
+          <p class="small text-body-secondary mb-2"><i class="bi bi-clock me-1"></i>{{ event.starts_at|date:"H:i" }} &middot; <i class="bi bi-geo-alt me-1"></i>{{ event.venue }}</p>
+          <span class="badge rounded-pill {% if event.is_registration_open %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ event.registration_status_label }}</span>
+        </div>
+      </div>
+    </div>
+  </a>
+</div>

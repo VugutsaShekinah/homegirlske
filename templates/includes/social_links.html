@@ -1,0 +1,7 @@
+{% if site.social_links %}
+<div class="social-links d-flex gap-2">
+  {% for label, url, icon in site.social_links %}
+    <a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ label }}" class="social-link"><i class="bi {{ icon }}"></i></a>
+  {% endfor %}
+</div>
+{% endif %}
