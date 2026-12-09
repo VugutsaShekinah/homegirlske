@@ -53,10 +53,9 @@ class EventAdmin(admin.ModelAdmin):
     def open_registration(self, request, queryset):
         queryset.update(registration_open=True)
 
-    def has_delete_permission(self, request, obj=None):
-        if obj is not None and obj.registrations.exists():
-            return False
-        return super().has_delete_permission(request, obj)
+    # Deleting an event that has registrations is refused automatically:
+    # EventRegistration.event uses on_delete=PROTECT, and Django Admin shows
+    # the protected registrations on the delete page instead of deleting.
 
 
 @admin.register(EventRegistration)

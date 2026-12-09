@@ -45,19 +45,25 @@ class ProgrammeAdmin(admin.ModelAdmin):
         queryset.update(status=Programme.Status.ARCHIVED)
 
     # ---- Deletion protection: archive instead when history exists ----
-    def has_delete_permission(self, request, obj=None):
-        if obj is not None and obj.has_related_records():
-            return False
-        return super().has_delete_permission(request, obj)
+    # Django's own delete pages call get_deleted_objects(); anything we list in
+    # `protected` makes the page explain why deletion is refused, for both the
+    # single-object delete view and the bulk "delete selected" action.
+    def get_deleted_objects(self, objs, request):
+        to_delete, model_count, perms_needed, protected = super().get_deleted_objects(objs, request)
+        for obj in objs:
+            if isinstance(obj, Programme) and obj.has_related_records():
+                protected.append(
+                    f'Programme "{obj.title}" has volunteer applications linked to it. '
+                    f"Set its status to Archived instead of deleting it."
+                )
+        return to_delete, model_count, perms_needed, protected
+
+    def delete_model(self, request, obj):
+        if obj.has_related_records():  # belt and braces
+            self.message_user(request, f"{obj.title} was not deleted: archive it instead.", level=messages.ERROR)
+            return
+        super().delete_model(request, obj)
 
     def delete_queryset(self, request, queryset):
-        protected = [p for p in queryset if p.has_related_records()]
-        if protected:
-            names = ", ".join(p.title for p in protected)
-            self.message_user(
-                request,
-                f"Not deleted (have volunteer applications): {names}. Archive them instead.",
-                level=messages.ERROR,
-            )
-            queryset = queryset.exclude(pk__in=[p.pk for p in protected])
+        queryset = queryset.exclude(pk__in=[p.pk for p in queryset if p.has_related_records()])
         super().delete_queryset(request, queryset)

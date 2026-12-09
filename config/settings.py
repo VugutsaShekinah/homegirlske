@@ -14,6 +14,7 @@ value so the next maintainer knows what to set.
 Reference: https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import sys
 from pathlib import Path
 
 import environ
@@ -130,6 +131,7 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Africa/Nairobi"  # event times are entered and shown in Kenyan time
 USE_I18N = True
+USE_THOUSAND_SEPARATOR = True  # KES 12,500 rather than 12500
 USE_TZ = True  # stored in UTC in the database, converted on display
 
 # ---------------------------------------------------------------------------
@@ -142,13 +144,25 @@ STATIC_ROOT = BASE_DIR / "staticfiles"     # where `collectstatic` gathers them 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"            # local uploads; swapped for cloud storage at deployment
 
+# True while `manage.py test` runs; the test runner forces DEBUG=False so we
+# can't rely on DEBUG alone to pick the simple storage below.
+TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
-        # Compresses files and adds a hash to filenames so browsers never cache stale CSS.
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        # Production: compress files and add a content hash to each filename so
+        # browsers never cache stale CSS/JS. Needs `collectstatic` to have run.
+        # Development/tests: plain storage, no manifest required.
+        "BACKEND": (
+            "django.contrib.staticfiles.storage.StaticFilesStorage"
+            if DEBUG or TESTING
+            else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        ),
     },
 }
+# If a file is missing from the manifest, serve the unhashed name instead of crashing.
+WHITENOISE_MANIFEST_STRICT = False
 
 # ---------------------------------------------------------------------------
 # Email
@@ -187,7 +201,7 @@ CACHES = {
 # Public form protection
 # ---------------------------------------------------------------------------
 # Max submissions per client IP per form within the window (seconds).
-FORM_RATE_LIMIT = env.int("FORM_RATE_LIMIT", default=5)
+FORM_RATE_LIMIT = env.int("FORM_RATE_LIMIT", default=10)
 FORM_RATE_WINDOW = env.int("FORM_RATE_WINDOW", default=600)
 # Submissions faster than this (seconds after the page loaded) are treated as bots.
 FORM_MIN_SECONDS = env.int("FORM_MIN_SECONDS", default=3)
