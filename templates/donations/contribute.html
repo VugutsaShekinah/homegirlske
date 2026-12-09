@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Contribute | {{ site.organisation_name }}{% endblock %}
+{% block content %}
+<section class="page-header page-header-tfg">
+  <div class="container">
+    <h1>Support Together for Good</h1>
+    <p class="lead mb-0">Your contribution keeps our programmes running.</p>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <h2 class="section-title">How to contribute</h2>
+        {% if site.payment_instructions %}
+          <div class="rich-text">{{ site.payment_instructions|linebreaks }}</div>
+        {% else %}
+          <p class="placeholder-note">[Payment instructions to be confirmed by HomeGirls KE. Edit them under Site settings in the admin.]</p>
+        {% endif %}
+        <div class="payment-box mt-4">
+          <span class="small text-uppercase">Contribution number</span>
+          {% if site.payment_number %}
+            <div class="payment-number">{{ site.payment_number }}</div>
+          {% else %}
+            <div class="payment-number placeholder-note">[To be confirmed]</div>
+          {% endif %}
+        </div>
+        <p class="small text-body-secondary mt-3"><i class="bi bi-shield-check me-1"></i>Contributions are recorded and verified by HomeGirls KE staff before they count towards the total. Contributor details are never published.</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="info-card">
+          <h3 class="h5">Verified contributions</h3>
+          <div class="display-6 fw-bold text-primary">KES {{ verified_total|floatformat:"0g" }}</div>
+          {% if target %}
+            <p class="small text-body-secondary mb-2">of a KES {{ target|floatformat:"0g" }} target</p>
+            <div class="progress rounded-pill" role="progressbar" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100" style="height: 14px;">
+              <div class="progress-bar rounded-pill" style="width: {{ progress }}%"></div>
+            </div>
+            <p class="small mt-2 mb-0">{{ progress }}% reached</p>
+          {% endif %}
+        </div>
+        <div class="info-card mt-4">
+          <h3 class="h5">Other ways to help</h3>
+          <div class="d-grid gap-2">
+            <a href="{% url 'volunteers:apply' %}" class="btn btn-outline-primary rounded-pill">Volunteer your time</a>
+            <a href="{% url 'events:calendar' %}" class="btn btn-outline-primary rounded-pill">Attend an event</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

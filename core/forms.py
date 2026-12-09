@@ -44,20 +44,22 @@ class SpamProtectedForm(forms.Form):
             else:
                 w.attrs.setdefault("class", "form-control")
 
-    def clean_website(self):
-        if self.cleaned_data.get("website"):
-            raise forms.ValidationError("Submission rejected.")
-        return ""
-
-    def clean_form_ts(self):
-        raw = self.cleaned_data.get("form_ts") or ""
+    def clean(self):
+        """Honeypot and timing checks. Errors are attached to the whole form
+        (not to the hidden fields) so the template can display them."""
+        cleaned = super().clean()
+        if cleaned.get("website"):
+            self.add_error(None, "Submission rejected.")
+            return cleaned
+        raw = cleaned.get("form_ts") or ""
         try:
             rendered_at = signing.loads(raw, max_age=60 * 60 * 6)
         except signing.BadSignature:
-            raise forms.ValidationError("The form expired. Please reload the page and try again.")
+            self.add_error(None, "The form expired. Please reload the page and try again.")
+            return cleaned
         if time.time() - rendered_at < settings.FORM_MIN_SECONDS:
-            raise forms.ValidationError("That was too fast. Please try again.")
-        return raw
+            self.add_error(None, "That was too fast. Please try again.")
+        return cleaned
 
 
 # ---------------------------------------------------------------------------

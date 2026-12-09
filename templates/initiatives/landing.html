@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Together for Good | {{ site.organisation_name }}{% endblock %}
+{% block content %}
+<section class="page-header page-header-tfg">
+  <div class="container">
+    <p class="eyebrow">An initiative of {{ site.organisation_name }}</p>
+    <h1>{% if initiative %}{{ initiative.name }}{% else %}Together for Good{% endif %}</h1>
+    {% if initiative.tagline %}<p class="lead mb-0">{{ initiative.tagline }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <h2 class="section-title">About the initiative</h2>
+        {% if initiative %}
+          <p class="lead">{{ initiative.intro|linebreaksbr }}</p>
+          {% if initiative.purpose %}<h3 class="h5 mt-4">Purpose</h3><p>{{ initiative.purpose|linebreaksbr }}</p>{% endif %}
+          {% if initiative.objective_list %}
+            <h3 class="h5 mt-4">Objectives</h3>
+            <ul class="check-list">{% for o in initiative.objective_list %}<li>{{ o }}</li>{% endfor %}</ul>
+          {% endif %}
+        {% else %}
+          <p class="placeholder-note">[The Together for Good initiative has not been created yet. Add it under Initiatives in the admin.]</p>
+        {% endif %}
+      </div>
+      <div class="col-lg-5">
+        {% if initiative.hero_image %}
+          <img src="{{ initiative.hero_image.url }}" alt="" class="img-fluid rounded-4 shadow-sm">
+        {% else %}
+          <div class="image-placeholder rounded-4"><i class="bi bi-image"></i><span>Initiative photo</span></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="programmes" class="py-5 section-cream">
+  <div class="container">
+    <h2 class="section-title">Our programmes</h2>
+    <div class="row g-4">
+      {% for programme in programmes %}
+        {% include "includes/programme_card.html" %}
+      {% empty %}
+        <div class="col"><p class="placeholder-note">[No programmes have been published yet. Add and publish programmes in the admin.]</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="pathway-card pathway-tfg">
+          <i class="bi bi-hand-thumbs-up-fill pathway-icon"></i>
+          <h2 class="h3">Volunteer</h2>
+          <p>Share your time and skills with a programme you care about. No account needed.</p>
+          <a href="{% url 'volunteers:apply' %}" class="btn btn-primary rounded-pill px-4">Apply to volunteer</a>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="pathway-card pathway-events">
+          <i class="bi bi-gift-fill pathway-icon"></i>
+          <h2 class="h3">Contribute</h2>
+          <p>Every contribution helps the programmes grow.{% if verified_total %} Verified contributions so far: <strong>KES {{ verified_total|floatformat:"0g" }}</strong>.{% endif %}</p>
+          <a href="{% url 'donations:contribute' %}" class="btn btn-outline-primary rounded-pill px-4">How to contribute</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

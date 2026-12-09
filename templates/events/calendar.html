@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block title %}Events {{ year|unlocalize }} | {{ site.organisation_name }}{% endblock %}
+{% block content %}
+<section class="page-header page-header-events">
+  <div class="container">
+    <h1>Events</h1>
+    <p class="lead mb-0">Gatherings, workshops and community moments.</p>
+  </div>
+</section>
+
+{% if upcoming %}
+<section class="py-5">
+  <div class="container">
+    <h2 class="section-title">Upcoming events</h2>
+    <div class="row g-4">{% for event in upcoming %}{% include "includes/event_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<section class="py-5 section-cream">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <a class="btn btn-outline-primary rounded-pill" href="?year={{ prev_year|unlocalize }}" aria-label="Previous year"><i class="bi bi-chevron-left"></i> {{ prev_year|unlocalize }}</a>
+      <h2 class="section-title mb-0">{{ year|unlocalize }} calendar</h2>
+      <a class="btn btn-outline-primary rounded-pill" href="?year={{ next_year|unlocalize }}" aria-label="Next year">{{ next_year|unlocalize }} <i class="bi bi-chevron-right"></i></a>
+    </div>
+    {% if not year_events %}
+      <p class="text-center text-body-secondary">No events are scheduled for {{ year|unlocalize }} yet. Check back soon.</p>
+    {% endif %}
+    <div class="row g-3">
+      {% for month in months %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="month-card {% if month.count %}has-events{% endif %}">
+            <div class="month-name">{{ month.name }}{% if month.count %} <span class="badge rounded-pill text-bg-primary">{{ month.count }}</span>{% endif %}</div>
+            <table class="month-grid">
+              <thead><tr>{% for w in weekday_names %}<th>{{ w|slice:":1" }}</th>{% endfor %}</tr></thead>
+              <tbody>
+                {% for week in month.weeks %}
+                  <tr>
+                    {% for cell in week %}
+                      {% if cell %}
+                        <td>
+                          {% if cell.events %}
+                            <a href="{{ cell.events.0.get_absolute_url }}" class="day has-event" title="{% for e in cell.events %}{{ e.title }}{% if not forloop.last %}, {% endif %}{% endfor %}">{{ cell.day }}</a>
+                          {% elif today.year == year and today.month == month.number and today.day == cell.day %}
+                            <span class="day today">{{ cell.day }}</span>
+                          {% else %}
+                            <span class="day">{{ cell.day }}</span>
+                          {% endif %}
+                        </td>
+                      {% else %}<td></td>{% endif %}
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% if year_events %}
+      <h3 class="h5 mt-5 mb-3">All events in {{ year|unlocalize }}</h3>
+      <ul class="list-group list-group-flush event-list">
+        {% for event in year_events %}
+          <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+            <div><a href="{{ event.get_absolute_url }}" class="fw-semibold">{{ event.title }}</a><div class="small text-body-secondary">{{ event.starts_at|date:"D d M Y, H:i" }} &middot; {{ event.venue }}</div></div>
+            <span class="badge rounded-pill {% if event.is_registration_open %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ event.registration_status_label }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <p class="mt-4 mb-0"><a href="{% url 'events:past' %}" class="link-arrow">Past events <i class="bi bi-arrow-right"></i></a></p>
+  </div>
+</section>
+{% endblock %}

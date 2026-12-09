@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Volunteer | {{ site.organisation_name }}{% endblock %}
+{% block content %}
+<section class="page-header page-header-tfg">
+  <div class="container">
+    <h1>Volunteer with us</h1>
+    <p class="lead mb-0">Join Together for Good. No account needed.</p>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="form-card">
+          <form method="post" novalidate>
+            {% include "includes/form.html" with form=form submit="Send application" %}
+          </form>
+          <p class="small text-body-secondary mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i>Your details are stored securely and seen only by HomeGirls KE staff.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} | Events{% endblock %}
+{% block meta_description %}{{ event.description|truncatewords:30 }}{% endblock %}
+{% block content %}
+<section class="page-header page-header-events">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-2"><li class="breadcrumb-item"><a href="{% url 'events:calendar' %}">Events</a></li><li class="breadcrumb-item active">{{ event.title }}</li></ol></nav>
+    <h1>{{ event.title }}</h1>
+    <p class="lead mb-0"><i class="bi bi-calendar-event me-2"></i>{{ event.starts_at|date:"l d F Y" }} &middot; <i class="bi bi-clock me-1"></i>{{ event.starts_at|date:"H:i" }}{% if event.ends_at %} to {{ event.ends_at|date:"H:i" }}{% endif %} &middot; <i class="bi bi-geo-alt me-1"></i>{{ event.venue }}</p>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        {% if event.poster %}<img src="{{ event.poster.url }}" alt="{{ event.title }} poster" class="img-fluid rounded-4 shadow-sm mb-4">{% endif %}
+        <h2 class="section-title">About this event</h2>
+        <div class="rich-text">{{ event.description|linebreaks }}</div>
+        {% if event.extra_info %}<h3 class="h5 mt-4">Good to know</h3><div class="rich-text">{{ event.extra_info|linebreaks }}</div>{% endif %}
+      </div>
+      <div class="col-lg-5">
+        <div class="form-card" id="register">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Register</h2>
+            <span class="badge rounded-pill {% if event.is_registration_open %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ event.registration_status_label }}</span>
+          </div>
+          {% if event.is_registration_open %}
+            {% if event.registration_closes_at %}<p class="small text-body-secondary">Registration closes {{ event.registration_closes_at|date:"D d M Y, H:i" }}.</p>{% endif %}
+            <form method="post" novalidate>
+              {% include "includes/form.html" with form=form submit="Register for this event" %}
+            </form>
+          {% elif event.is_past %}
+            <p class="mb-0">This event has already taken place. <a href="{% url 'events:calendar' %}">See upcoming events</a>.</p>
+          {% else %}
+            <p class="mb-0">Registration is currently closed for this event.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

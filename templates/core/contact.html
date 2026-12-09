@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Contact | {{ site.organisation_name }}{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1>Contact us</h1>
+    <p class="lead mb-0">We'd love to hear from you.</p>
+  </div>
+</section>
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <div class="info-card h-100">
+          <h2 class="h4">Reach us</h2>
+          <ul class="list-unstyled contact-list">
+            {% if site.email %}<li><i class="bi bi-envelope"></i><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+            {% if site.phone %}<li><i class="bi bi-telephone"></i><a href="tel:{{ site.phone }}">{{ site.phone }}</a></li>{% endif %}
+            {% if site.address %}<li><i class="bi bi-geo-alt"></i>{{ site.address }}</li>{% endif %}
+            {% if not site.email and not site.phone and not site.address %}
+              <li class="placeholder-note">[Official contact details to be confirmed. Edit them under Site settings in the admin.]</li>
+            {% endif %}
+          </ul>
+          {% include "includes/social_links.html" %}
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="form-card">
+          <h2 class="h4 mb-3">Send a message</h2>
+          <form method="post" novalidate>
+            {% include "includes/form.html" with form=form submit="Send message" %}
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
