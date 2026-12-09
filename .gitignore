@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Django
+db.sqlite3
+/media/
+/staticfiles/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,11 +1,12 @@
 # HomeGirls KE Website: Progress Tracker
 
-Updated: 2026-12-08
+Updated: 2026-12-09
 
 ## Status
 
 - **Completed:** Phase 1 (requirements, user journey). Phase 2 (architecture, ERD, folder structure).
-- **Current:** Phase 3, development environment setup. Step 1: make PostgreSQL reachable from the terminal.
+- **Current:** Phase 3, final steps: create the PostgreSQL database and role, write `.env`, run first migration, create superuser, commit.
+- **Deadline:** working site this week; hard target 15-16 December 2026. Teaching pace adjusted: full phases delivered with explanations, user runs and reviews.
 - **Pending:** Phases 4 to 11.
 
 ## Phases
@@ -32,6 +33,9 @@ Updated: 2026-12-08
 - `on_delete` rules (PROTECT, SET_NULL, CASCADE)
 - Computed values vs stored values
 - Environment variables for configuration
+- `.gitignore` and why tracked files stay tracked until removed with `git rm --cached`
+- DATABASE_URL format and `django-environ`
+- Static vs media files, WhiteNoise, `collectstatic`
 
 ## Areas needing more practice
 
@@ -49,6 +53,11 @@ Updated: 2026-12-08
 - 2026-12-08: Console email backend in development. Transactional provider to be chosen later.
 - 2026-12-08: Domain, hosting accounts and ownership deliberately undecided until near launch.
 - 2026-12-08: Calendar default year stored in SiteSettings (initially 2027), overridable from the URL.
+
+## Environment notes (for handover)
+
+- Windows Application Control blocks the `psycopg-binary` DLL on this machine. The project uses pure-Python `psycopg` with PostgreSQL's own `libpq.dll`, so the PostgreSQL 18 `bin` folder must be on PATH. On Render (Linux) either variant works.
+- `venv/` was committed once by mistake on 2026-12-09 and untracked before any push. `.gitignore` now prevents a repeat.
 
 ## Open items
 
