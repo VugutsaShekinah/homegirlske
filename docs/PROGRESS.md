@@ -1,13 +1,13 @@
 # HomeGirls KE Website: Progress Tracker
 
-Updated: 2026-12-09
+Updated: 2026-12-10
 
 ## Status
 
-- **Completed:** Phase 1 (requirements, user journey). Phase 2 (architecture, ERD, folder structure).
-- **Current:** Phase 3, final steps: create the PostgreSQL database and role, write `.env`, run first migration, create superuser, commit.
-- **Deadline:** working site this week; hard target 15-16 December 2026. Teaching pace adjusted: full phases delivered with explanations, user runs and reviews.
-- **Pending:** Phases 4 to 11.
+- **Completed:** Phases 1-10 code complete (see table). All 64 tests pass against a scratch SQLite database.
+- **Blocked locally:** `.env` does not exist, so `migrate`, `createsuperuser` and the PostgreSQL test run have not been executed on this machine. Only the user can supply the database password.
+- **Pending decisions:** domain, hosting/account ownership, media host, email provider (Phase 11).
+- **Deadline:** working site this week; hard target 15-16 December 2026.
 
 ## Phases
 
@@ -15,15 +15,39 @@ Updated: 2026-12-09
 |---|-------|--------|
 | 1 | Requirements and user journey | Done |
 | 2 | Architecture, page structure, database design | Done |
-| 3 | Django project setup and PostgreSQL | In progress |
-| 4 | Homepage and shared layout | Pending |
-| 5 | Together for Good landing page and programme management | Pending |
-| 6 | Volunteer registration | Pending |
-| 7 | Events, calendar, RSVP | Pending |
-| 8 | Contributions | Pending |
-| 9 | Admin configuration | Pending |
-| 10 | Testing, security, responsiveness | Pending |
-| 11 | Deployment on Render | Pending |
+| 3 | Django project setup and PostgreSQL | Done (user must create `.env` and run migrate) |
+| 4 | Homepage and shared layout | Done |
+| 5 | Together for Good landing page and programme management | Done |
+| 6 | Volunteer registration | Done |
+| 7 | Events, calendar, RSVP | Done |
+| 8 | Contributions | Done |
+| 9 | Admin configuration | Done |
+| 10 | Testing, security, responsiveness | Done |
+| 11 | Deployment on Render | Prepared (build.sh, render.yaml, DEPLOYMENT.md); awaiting decisions |
+
+## Features implemented
+
+- Shared layout, homepage with two primary pathways, About (placeholders), Contact form.
+- Together for Good landing, programme cards and detail pages (published only), admin publish/archive, delete protection.
+- Volunteer application: multi-programme checkboxes, configurable categories, preselect via URL, emails.
+- Contribute page: verified total, optional target progress, payment number from SiteSettings, donor privacy.
+- Events: year calendar (default from SiteSettings, 2027), detail + registration, duplicates blocked, deadline/manual close, no capacity, pending/confirmed/cancelled, past archive.
+- Spam protection on all forms: honeypot, signed timestamp, per-IP rate limit, CSRF.
+- Admin: actions, filters, inlines, read-only applicant data, verification audit trail, singleton settings.
+- `seed_initial` command; README, ADMIN_GUIDE, DEPLOYMENT, HANDOVER, LEARNING_TRACKER; eight learning PDFs.
+
+## Testing status
+
+- 64 tests, all passing (2026-12-10) on SQLite via `DATABASE_URL=sqlite://...`. Must be re-run on PostgreSQL once `.env` exists: `.env\Scripts\python.exe manage.py test`.
+- `manage.py check` clean; `makemigrations --check` clean; `check --deploy` clean with `DEBUG=False`.
+- Not yet done: visual check in a real browser (no browser access in this session); responsive pass by eye.
+
+## Known gaps / next tasks
+
+1. User: create `.env`, run `migrate`, `seed_initial`, `createsuperuser`, `runserver`; review every page visually; report layout issues.
+2. Official content: logo original file, mission/vision/objectives, programme texts, categories, payment number, contact details, social links.
+3. Optional: move About page text into SiteSettings fields once official text arrives.
+4. Phase 11 decisions, then deploy to a temporary Render URL.
 
 ## Concepts learned
 
