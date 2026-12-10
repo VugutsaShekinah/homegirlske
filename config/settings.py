@@ -164,6 +164,15 @@ STORAGES = {
 # If a file is missing from the manifest, serve the unhashed name instead of crashing.
 WHITENOISE_MANIFEST_STRICT = False
 
+# Optional: uploaded images in the cloud. Render's disk is wiped on each deploy,
+# so production needs external media storage. Nothing here activates unless
+# CLOUDINARY_URL is set AND `django-cloudinary-storage` is installed. Decision
+# pending (see docs/DEPLOYMENT.md).
+CLOUDINARY_URL = env("CLOUDINARY_URL", default="")
+if CLOUDINARY_URL:
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
+    STORAGES["default"] = {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"}
+
 # ---------------------------------------------------------------------------
 # Email
 # ---------------------------------------------------------------------------
@@ -172,6 +181,12 @@ EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="HomeGirls KE <noreply@example.com>")
 # Where admin notifications go (comma-separated list).
 NOTIFICATION_EMAILS = env.list("NOTIFICATION_EMAILS", default=[])
+# SMTP settings, only read when EMAIL_BACKEND is the SMTP backend.
+EMAIL_HOST = env("EMAIL_HOST", default="")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 
 # ---------------------------------------------------------------------------
 # Production-only hardening (switched on when DEBUG is False)
