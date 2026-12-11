@@ -57,13 +57,25 @@ A context processor is a function that runs for every template render and adds v
 
 Structure, top to bottom:
 
-1. **Hero**: name, tagline from SiteSettings (placeholder text if empty), two buttons for the two primary pathways, the logo heart floating on the right.
+1. **Hero**: the official tagline ("Good things happen when we come together.") as the `<h1>`, read from `site.tagline`; the first words of the organisation's story underneath; two buttons for the two primary pathways; the logo heart floating on the right. If an admin blanks the tagline the organisation name becomes the heading again, so the page never renders an empty `<h1>`.
 2. **Two pathway cards**: Together for Good and Events. These are the most prominent elements by design.
-3. **Who we are**: a short intro with a link to About.
+3. **Who we are**: the official story and vision from `site.story` / `site.vision` with a link to About. Earlier this section borrowed the Together for Good intro; it now uses the organisation's own text.
 4. **Programme highlights** and **Upcoming events**: only rendered if there is content (`{% if programmes %}`), so an empty database does not show empty sections.
 5. **Call-to-action band**: volunteer or contribute.
 
-> Placeholder text is wrapped in `<span class="placeholder-note">[...]</span>` and rendered in italic grey so it is obvious what still needs official content. Nothing about the organisation was invented.
+> Placeholder text is wrapped in `<span class="placeholder-note">[...]</span>` and rendered in italic grey so it is obvious what still needs official content. Nothing about the organisation was invented. On 11 December 2026 HomeGirls KE supplied its tagline, story, vision, mission, objectives, email and Instagram/TikTok handles; those placeholders are gone and the real text lives in SiteSettings (guide 04).
+
+### The About page
+
+@include templates/core/about.html
+
+`site.objective_list` (a model property, guide 04) turns the one-per-line `objectives` text into dictionaries, so the template is a plain `{% for %}` over numbered cards. `|stringformat:"02d"` pads the number to two digits ("01"). `aria-hidden="true"` on the decorative number and icon keeps screen readers from reading them twice.
+
+### Social links with accessible names
+
+@include templates/includes/social_links.html
+
+The same include serves two layouts. The footer lists the networks as text links; Contact and About pass `show_labels=True` and get pill buttons with the network name and handle. Either way the `aria-label` says who, which network, which handle, and that the link opens a new tab, because an icon alone means nothing to a screen reader.
 
 ## 4. Template language cheat sheet
 

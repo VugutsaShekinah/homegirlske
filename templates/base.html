@@ -86,8 +86,8 @@
           {% if site.phone %}<li><i class="bi bi-telephone me-2"></i><a href="tel:{{ site.phone }}">{{ site.phone }}</a></li>{% endif %}
           {% if site.address %}<li><i class="bi bi-geo-alt me-2"></i>{{ site.address }}</li>{% endif %}
           {% if not site.email and not site.phone %}<li class="text-muted">Contact details to be confirmed.</li>{% endif %}
+          {% for label, url, icon, handle in site.social_links %}<li><i class="bi {{ icon }} me-2" aria-hidden="true"></i><a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ site.organisation_name }} on {{ label }}{% if handle %} ({{ handle }}){% endif %}, opens in a new tab">{{ label }}{% if handle %} {{ handle }}{% endif %}</a></li>{% endfor %}
         </ul>
-        {% include "includes/social_links.html" %}
       </div>
     </div>
     <hr class="my-4">

@@ -1,51 +1,85 @@
 {% extends "base.html" %}
 {% block title %}About Us | {{ site.organisation_name }}{% endblock %}
+{% block meta_description %}{{ site.story|default:site.organisation_name }}{% endblock %}
 {% block content %}
 <section class="page-header">
   <div class="container">
+    <p class="eyebrow">Who we are</p>
     <h1>About {{ site.organisation_name }}</h1>
-    <p class="lead mb-0">A nonprofit organisation established in 2025.</p>
+    <p class="lead mb-0">{% if site.tagline %}{{ site.tagline }}{% else %}A nonprofit organisation established in 2025.{% endif %}</p>
   </div>
 </section>
+
 <section class="py-5">
   <div class="container">
     <div class="row g-5">
       <div class="col-lg-8">
         <h2 class="section-title">Our story</h2>
-        <p class="placeholder-note">[Organisation background and introduction to be confirmed by HomeGirls KE.]</p>
+        {% if site.story %}
+          <div class="lead rich-text">{{ site.story|linebreaks }}</div>
+        {% else %}
+          <p class="placeholder-note">[Organisation background to be confirmed by HomeGirls KE. Edit it under Site settings in the admin.]</p>
+        {% endif %}
 
-        <div class="row g-4 mt-2">
+        <div class="row g-4 mt-3">
           <div class="col-md-6">
             <div class="info-card h-100">
-              <i class="bi bi-eye info-icon"></i>
+              <i class="bi bi-eye-fill info-icon"></i>
               <h3 class="h5">Our vision</h3>
-              <p class="placeholder-note mb-0">[Vision statement to be confirmed.]</p>
+              {% if site.vision %}<p class="mb-0">{{ site.vision }}</p>{% else %}<p class="placeholder-note mb-0">[Vision statement to be confirmed.]</p>{% endif %}
             </div>
           </div>
           <div class="col-md-6">
             <div class="info-card h-100">
               <i class="bi bi-bullseye info-icon"></i>
               <h3 class="h5">Our mission</h3>
-              <p class="placeholder-note mb-0">[Mission statement to be confirmed.]</p>
+              {% if site.mission %}<p class="mb-0">{{ site.mission }}</p>{% else %}<p class="placeholder-note mb-0">[Mission statement to be confirmed.]</p>{% endif %}
             </div>
           </div>
         </div>
-
-        <h2 class="section-title mt-5">Our objectives</h2>
-        <p class="placeholder-note">[Objectives to be confirmed by HomeGirls KE.]</p>
       </div>
+
       <aside class="col-lg-4">
         <div class="info-card sticky-lg-top" style="top: 6rem;">
           <h3 class="h5">Get involved</h3>
-          <p class="small text-body-secondary">There are many ways to be part of HomeGirls KE.</p>
+          <p class="small text-body-secondary">There are many ways to be part of {{ site.organisation_name }}.</p>
           <div class="d-grid gap-2">
             <a href="{% url 'volunteers:apply' %}" class="btn btn-primary rounded-pill">Volunteer</a>
             <a href="{% url 'donations:contribute' %}" class="btn btn-outline-primary rounded-pill">Contribute</a>
             <a href="{% url 'events:calendar' %}" class="btn btn-outline-primary rounded-pill">Attend an event</a>
           </div>
+          {% if site.social_links %}
+            <hr class="my-4">
+            <h3 class="h6 text-uppercase small">Follow us</h3>
+            {% include "includes/social_links.html" with show_labels=True %}
+          {% endif %}
         </div>
       </aside>
     </div>
+  </div>
+</section>
+
+<section class="py-5 section-blush">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-title">Our objectives</h2>
+    </div>
+    {% if site.objective_list %}
+      <ol class="objective-grid list-unstyled row g-4">
+        {% for objective in site.objective_list %}
+          <li class="col-md-6 col-xl-4">
+            <div class="objective-card h-100">
+              <span class="objective-number" aria-hidden="true">{{ objective.number|stringformat:"02d" }}</span>
+              <i class="bi {{ objective.icon }} objective-icon" aria-hidden="true"></i>
+              {% if objective.title %}<h3 class="h4 objective-title">{{ objective.title }}</h3>{% endif %}
+              <p class="mb-0">{{ objective.text }}</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="placeholder-note text-center">[Objectives to be confirmed by HomeGirls KE.]</p>
+    {% endif %}
   </div>
 </section>
 {% endblock %}

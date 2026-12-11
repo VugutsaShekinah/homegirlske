@@ -33,14 +33,80 @@ class SiteSettingsTests(TestCase):
     def test_calendar_default_year_is_2027(self):
         self.assertEqual(SiteSettings.load().calendar_default_year, 2027)
 
+    def test_official_identity_defaults(self):
+        s = SiteSettings.load()
+        self.assertEqual(s.tagline, "Good things happen when we come together.")
+        self.assertEqual(s.email, "homegirlske@gmail.com")
+        self.assertEqual(s.instagram_url, "https://www.instagram.com/HomeGirlsKE/")
+        self.assertEqual(s.tiktok_url, "https://www.tiktok.com/@HomeGirlsKE")
+        self.assertEqual(s.vision, "A connected, empowered community of women creating positive change.")
+        self.assertIn("friendship, connection and shared experiences", s.story)
+        self.assertIn("meaningful experiences, personal growth and collective impact", s.mission)
+        # No invented contact details.
+        self.assertEqual(s.phone, "")
+        self.assertEqual(s.address, "")
+        self.assertEqual(s.facebook_url, "")
+
+    def test_objective_list_parses_title_and_text(self):
+        s = SiteSettings.load()
+        items = s.objective_list
+        self.assertEqual([o["title"] for o in items], ["Connect", "Empower", "Experience", "Collaborate", "Impact"])
+        self.assertEqual(items[0]["number"], 1)
+        self.assertEqual(items[4]["text"], "Turn collective action into meaningful community change.")
+        s.objectives = "No colon here\n\n  Spaced: with text  "
+        self.assertEqual(s.objective_list[0], {"number": 1, "title": "", "text": "No colon here", "icon": "bi-people-fill"})
+        self.assertEqual(s.objective_list[1]["title"], "Spaced")
+
+    def test_social_links_include_handles(self):
+        s = SiteSettings.load()
+        links = {label: (url, handle) for label, url, _icon, handle in s.social_links}
+        self.assertEqual(set(links), {"Instagram", "TikTok"})
+        self.assertEqual(links["Instagram"][1], "@HomeGirlsKE")
+        self.assertEqual(links["TikTok"][1], "@HomeGirlsKE")
+        self.assertEqual(SiteSettings.handle_from_url("https://www.facebook.com/"), "")
+
 
 class PublicPagesTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
     def test_pages_load(self):
         for name in ("core:home", "core:about", "core:contact"):
             resp = self.client.get(reverse(name))
             self.assertEqual(resp.status_code, 200, name)
             self.assertContains(resp, "Together for Good")
             self.assertContains(resp, "Events")
+
+    def test_homepage_shows_tagline_and_story(self):
+        resp = self.client.get(reverse("core:home"))
+        self.assertContains(resp, "Good things happen when we come together.")
+        self.assertContains(resp, "HomeGirls KE is a community built on friendship")
+        self.assertNotContains(resp, "placeholder-note")
+
+    def test_about_page_shows_official_content(self):
+        resp = self.client.get(reverse("core:about"))
+        for text in (
+            "HomeGirls KE is a community built on friendship, connection and shared experiences.",
+            "A connected, empowered community of women creating positive change.",
+            "To bring women together through meaningful experiences, personal growth and collective impact.",
+            "Connect", "Empower", "Experience", "Collaborate", "Impact",
+            "Build genuine friendships and meaningful networks.",
+            "Turn collective action into meaningful community change.",
+        ):
+            self.assertContains(resp, text)
+        self.assertNotContains(resp, "to be confirmed")
+
+    def test_contact_details_and_social_links(self):
+        for name in ("core:contact", "core:home"):
+            resp = self.client.get(reverse(name))
+            self.assertContains(resp, 'href="mailto:homegirlske@gmail.com"')
+            self.assertContains(resp, 'href="https://www.instagram.com/HomeGirlsKE/"')
+            self.assertContains(resp, 'href="https://www.tiktok.com/@HomeGirlsKE"')
+            self.assertContains(resp, "@HomeGirlsKE")
+            self.assertContains(resp, "HomeGirls KE on Instagram")
+            self.assertContains(resp, "HomeGirls KE on TikTok")
+            self.assertNotContains(resp, 'href="tel:')
+            self.assertNotContains(resp, "Contact details to be confirmed")
 
     def test_admin_requires_login(self):
         resp = self.client.get("/admin/")

@@ -4,7 +4,7 @@
 <section class="page-header">
   <div class="container">
     <h1>Contact us</h1>
-    <p class="lead mb-0">We'd love to hear from you.</p>
+    <p class="lead mb-0">We'd love to hear from you.{% if site.email %} Email <a href="mailto:{{ site.email }}">{{ site.email }}</a> or use the form below.{% endif %}</p>
   </div>
 </section>
 <section class="py-5">
@@ -21,7 +21,10 @@
               <li class="placeholder-note">[Official contact details to be confirmed. Edit them under Site settings in the admin.]</li>
             {% endif %}
           </ul>
-          {% include "includes/social_links.html" %}
+          {% if site.social_links %}
+            <h3 class="h6 text-uppercase small mt-4">Follow us</h3>
+            {% include "includes/social_links.html" with show_labels=True %}
+          {% endif %}
         </div>
       </div>
       <div class="col-lg-7">

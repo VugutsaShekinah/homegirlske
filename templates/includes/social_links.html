@@ -1,7 +1,20 @@
+{% comment %}
+Social media links from SiteSettings. Pass `show_labels=True` to render the
+network name and handle beside each icon (Contact and About pages); without it
+only icons are shown (footer), each with a full accessible name.
+{% endcomment %}
 {% if site.social_links %}
-<div class="social-links d-flex gap-2">
-  {% for label, url, icon in site.social_links %}
-    <a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ label }}" class="social-link"><i class="bi {{ icon }}"></i></a>
+<ul class="social-links list-unstyled d-flex flex-wrap gap-2 mb-0{% if show_labels %} social-links-labelled flex-column{% endif %}">
+  {% for label, url, icon, handle in site.social_links %}
+    <li>
+      <a href="{{ url }}" target="_blank" rel="noopener"
+         class="social-link{% if show_labels %} social-link-labelled{% endif %}"
+         aria-label="{{ site.organisation_name }} on {{ label }}{% if handle %} ({{ handle }}){% endif %}, opens in a new tab"
+         title="{{ label }}{% if handle %}: {{ handle }}{% endif %}">
+        <i class="bi {{ icon }}" aria-hidden="true"></i>
+        {% if show_labels %}<span class="social-label">{{ label }}</span>{% if handle %}<span class="social-handle">{{ handle }}</span>{% endif %}{% endif %}
+      </a>
+    </li>
   {% endfor %}
-</div>
+</ul>
 {% endif %}

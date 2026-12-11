@@ -4,7 +4,7 @@
 
 - Run the test suite and read a failure.
 - Explain `TestCase`, the test client, `override_settings` and `mail.outbox`.
-- List what the 64 tests prove about the site.
+- List what the 70 tests prove about the site.
 - Explain each security measure in the project and where it lives.
 - Explain how a Render deployment works from this repository and what remains undecided.
 
@@ -40,8 +40,8 @@
 
 | Area | Proven by tests |
 |---|---|
-| Settings | one SiteSettings row; delete refused; default year 2027 |
-| Pages | home, about, contact, landing, calendar, past, detail render; admin requires login |
+| Settings | one SiteSettings row; delete refused; default year 2027; official tagline, email, Instagram and TikTok defaults; no invented phone/address; objective parsing; social handles |
+| Pages | home, about, contact, landing, calendar, past, detail render; homepage shows tagline and story; About shows story, vision, mission and five objectives with no placeholders; Contact and footer show the mailto link and labelled Instagram/TikTok links; admin requires login |
 | Programmes | slug uniqueness; only published listed and openable; drafts 404; initiative PROTECT; admin create/publish; delete refused with applications (single and bulk) |
 | Volunteers | only published programmes and active categories offered; preselect from URL; M2M saved; emails sent; draft programme rejected; required fields; honeypot; category SET_NULL; personal data absent from public pages; admin status action |
 | Contributions | only verified sum; verifier recorded; SET_NULL on user delete; positive-amount constraint; public page shows total/number/progress and no donor names; both verification routes |
@@ -147,6 +147,6 @@ Write a test in `core/tests/test_core.py` asserting that, with `DEBUG=False` and
 
 ## Summary
 
-- 64 tests exercise models, forms, protections, admin and pages; run them before every commit.
+- 70 tests exercise models, forms, protections, admin and pages; run them before every commit.
 - Security is layered: secrets, CSRF, validation, anti-spam, rate limiting, HTTPS settings, confined personal data, deletion protection.
 - Deployment is prepared (`build.sh`, `render.yaml`, env-driven settings); domain, accounts, media and email hosts await organisational decisions.

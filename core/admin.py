@@ -11,6 +11,10 @@ class SiteSettingsAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ("Organisation", {"fields": ("organisation_name", "tagline", "email", "phone", "address")}),
+        ("About us", {
+            "fields": ("story", "vision", "mission", "objectives"),
+            "description": "Shown on the About page. The story also appears in the homepage 'Who we are' section.",
+        }),
         ("Social media", {"fields": ("facebook_url", "instagram_url", "tiktok_url", "x_url", "linkedin_url", "youtube_url")}),
         ("Contributions", {"fields": ("payment_number", "payment_instructions", "contribution_target")}),
         ("Events", {"fields": ("calendar_default_year",)}),

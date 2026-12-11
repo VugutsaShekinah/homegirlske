@@ -41,5 +41,5 @@ provided on purpose; try them against the running site.
 ## Practice ideas
 
 - Add a "Gallery" app with an Image model and admin, following the pattern of `initiatives`.
-- Move the About page text into SiteSettings fields and render them.
+- Done 2026-12-11: About page text moved into SiteSettings fields (see guide 04, section 2 and guide 03, section 3). Next practice idea: add a `founded_year` field the same way and use it in the footer.
 - Write a test that proves an archived programme returns 404.

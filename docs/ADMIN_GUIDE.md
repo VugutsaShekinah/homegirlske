@@ -5,8 +5,12 @@ Log in at `/admin/` with a staff account. Only staff accounts can log in; visito
 ## First-time setup
 
 1. **Site settings** (Core > Site settings): organisation name, tagline, email, phone, address,
-   social links, payment number, payment instructions, contribution target, calendar default year.
-   There is exactly one settings record; the menu opens it directly.
+   About Us text (story, vision, mission, objectives), social links, payment number, payment
+   instructions, contribution target, calendar default year. There is exactly one settings record;
+   the menu opens it directly. The official tagline, email, Instagram and TikTok links and the About
+   Us text are already filled in. Objectives are one per line as `Title: description`; the About
+   page numbers them and gives each an icon automatically. Social handles (for example
+   `@HomeGirlsKE`) are read from the profile URL, so only the URL needs editing.
 2. **Initiative** (Initiatives > Initiatives): edit "Together for Good". Replace every
    `[placeholder]` with official text. One objective per line.
 3. **Volunteer categories** (Volunteers > Volunteer categories): rename or replace the placeholder

@@ -119,6 +119,7 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .hero-title, .display-4, .display-6 {
   overflow: hidden;
 }
 .hero-title { color: var(--hg-plum); }
+.hero .hero-title { font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.15; max-width: 16ch; }
 .hero-heart {
   max-width: 320px;
   animation: float 6s ease-in-out infinite;
@@ -262,6 +263,40 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .hero-title, .display-4, .display-6 {
 }
 .social-link:hover { transform: translateY(-2px); text-decoration: none !important; }
 .site-footer .social-link { background: rgba(255, 255, 255, .12); color: var(--hg-white) !important; }
+.social-link-labelled {
+  width: auto; height: auto; border-radius: 2rem; padding: .45rem 1rem .45rem .7rem;
+  gap: .6rem; justify-content: flex-start; font-size: 1rem; text-decoration: none;
+}
+.social-link-labelled .bi { font-size: 1.2rem; }
+.social-link-labelled .social-label { font-weight: 700; }
+.social-link-labelled .social-handle { color: var(--hg-plum); font-size: .9rem; }
+.social-link-labelled:hover { background: var(--hg-blush); }
+.who-vision { color: var(--hg-plum); margin-top: 1rem; }
+
+/* ---- About: objectives ---- */
+.objective-card {
+  position: relative;
+  background: var(--hg-white);
+  border: 1px solid var(--hg-blush);
+  border-radius: 1.25rem;
+  padding: 2rem 1.75rem 1.75rem;
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.objective-card:hover { transform: translateY(-3px); box-shadow: 0 1rem 2rem rgba(84, 32, 79, .1); }
+.objective-number {
+  position: absolute; top: .75rem; right: 1.25rem;
+  font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 3rem; line-height: 1;
+  color: var(--hg-blush);
+}
+.objective-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px; border-radius: 1rem;
+  background: var(--hg-rose); color: var(--hg-magenta); font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+.objective-title { color: var(--hg-plum); margin-bottom: .5rem; }
+@media (prefers-reduced-motion: reduce) { .objective-card:hover { transform: none; } }
 
 /* ---- Reveal animation ---- */
 .reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }

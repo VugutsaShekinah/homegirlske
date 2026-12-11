@@ -37,7 +37,23 @@ Three mechanisms together guarantee exactly one row:
 
 In the admin, `has_add_permission` returns False once the row exists, and the list page redirects straight to the edit form (guide 07).
 
-`social_links` is a property that returns only the filled-in networks as `(label, url, icon)` tuples, so templates do not need six `{% if %}`s.
+`social_links` is a property that returns only the filled-in networks as `(label, url, icon, handle)` tuples, so templates do not need six `{% if %}`s. The handle (`@HomeGirlsKE`) is *derived* from the last segment of the profile URL by `handle_from_url`, not stored in a second field: one source of truth, nothing to keep in sync.
+
+### Official content as model defaults
+
+The tagline, email, Instagram and TikTok URLs and the four About Us fields (`story`, `vision`, `mission`, `objectives`) carry the organisation's official text as their `default=`. Why defaults rather than hard-coded template text?
+
+- A fresh database (tests, a new Render deploy) gets the right content the moment `SiteSettings.load()` creates row 1.
+- Admins can still change every word in the admin without a code release.
+- `objectives` stays plain text (one `Title: description` per line) instead of a separate Objective table, because five short lines do not justify a model, a migration, an admin and a foreign key.
+
+`objective_list` parses that text with `str.partition(":")`, which splits on the *first* colon only, so a description may itself contain a colon.
+
+### Migration 0002: schema change plus data step
+
+@include core/migrations/0002_official_identity_content.py
+
+`AddField` with a default fills the new columns on existing rows automatically. `AlterField` changes only the *default* for future rows; it never touches existing data. That is why the migration ends with a `RunPython` step that fills the four pre-existing columns on the existing row, and only where they are still blank, so an admin's own edits are never overwritten. `migrations.RunPython.noop` as the reverse function means the migration can be rolled back without undoing the text.
 
 ## 3. initiatives: Initiative and Programme
 
